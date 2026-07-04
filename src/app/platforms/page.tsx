@@ -1,73 +1,63 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Users } from "lucide-react";
-import { platforms } from "@/lib/data";
 import { useProducts } from "@/lib/useProducts";
 
-const platformGradients: Record<string, string> = {
-  tiktok: "from-[#FF0050]/10 to-[#00F2EA]/5",
-  instagram: "from-[#E1306C]/10 to-[#833AB4]/5",
-  youtube: "from-[#FF0000]/10 to-transparent",
-  pinterest: "from-[#E60023]/10 to-transparent",
-  facebook: "from-[#1877F2]/10 to-transparent",
-};
-
-const platformIcons: Record<string, string> = {
-  tiktok: "♪",
-  instagram: "📷",
-  youtube: "▶",
-  pinterest: "📌",
-  facebook: "👥",
-};
+const PLATFORMS = [
+  { id: "tiktok",    label: "TikTok",    icon: "♪", color: "#FF0050", glow: "rgba(255,0,80,0.3)",   bg: "rgba(255,0,80,0.08)",   border: "rgba(255,0,80,0.3)",   desc: "Short-form video picks" },
+  { id: "instagram", label: "Instagram", icon: "◈", color: "#E1306C", glow: "rgba(225,48,108,0.3)", bg: "rgba(225,48,108,0.08)", border: "rgba(225,48,108,0.3)", desc: "Photos & Reels" },
+  { id: "youtube",   label: "YouTube",   icon: "▶", color: "#FF0000", glow: "rgba(255,0,0,0.3)",    bg: "rgba(255,0,0,0.08)",    border: "rgba(255,0,0,0.3)",    desc: "In-depth reviews" },
+  { id: "pinterest", label: "Pinterest", icon: "✦", color: "#E60023", glow: "rgba(230,0,35,0.3)",   bg: "rgba(230,0,35,0.08)",   border: "rgba(230,0,35,0.3)",   desc: "Curated boards" },
+  { id: "facebook",  label: "Facebook",  icon: "◉", color: "#1877F2", glow: "rgba(24,119,242,0.3)", bg: "rgba(24,119,242,0.08)", border: "rgba(24,119,242,0.3)", desc: "Community picks" },
+];
 
 export default function PlatformsPage() {
   const { products } = useProducts();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="mb-12">
-        <p className="text-xs font-semibold text-accent uppercase tracking-widest mb-2">Where I create</p>
-        <h1 className="text-4xl font-black text-text mb-3">📲 Shop by platform</h1>
-        <p className="text-text-secondary max-w-xl">
-          Came here from one of my videos or posts? Jump straight to everything I've featured on that
-          channel — no scrolling required.
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="text-center mb-16">
+        <p className="text-xs font-semibold text-accent uppercase tracking-widest mb-3">Where I create</p>
+        <h1 className="text-4xl sm:text-5xl font-black text-text mb-4">Choose a platform</h1>
+        <p className="text-text-secondary text-lg max-w-md mx-auto">
+          Tap the platform you came from to see every product I've featured there.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {platforms.map((platform) => {
-          const count = products.filter((p) => p.platforms.includes(platform.id)).length;
+      {/* 5 large platform icons */}
+      <div className="grid grid-cols-5 gap-4 sm:gap-8 mb-16">
+        {PLATFORMS.map((p) => {
+          const count = products.filter((prod) => prod.platforms.includes(p.id as any)).length;
           return (
             <Link
-              key={platform.id}
-              href={`/platforms/${platform.id}`}
-              className={`group relative bg-gradient-to-br ${platformGradients[platform.id]} border-2 border-border rounded-3xl p-7 hover:border-white/20 hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 overflow-hidden`}
+              key={p.id}
+              href={`/platforms/${p.id}`}
+              className="group flex flex-col items-center gap-4"
             >
-              <div className="absolute inset-0 bg-surface-2 -z-10 rounded-3xl" />
-              <div className="flex items-start justify-between mb-5">
-                <div
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border border-white/10"
-                  style={{ backgroundColor: platform.color + "22" }}
-                >
-                  {platformIcons[platform.id]}
-                </div>
-                {count > 0 && (
-                  <span className="text-xs font-bold bg-white/10 text-white px-2.5 py-1 rounded-full">
-                    {count} {count === 1 ? "product" : "products"}
-                  </span>
-                )}
+              <div
+                className="relative w-full aspect-square rounded-2xl sm:rounded-3xl flex items-center justify-center text-4xl sm:text-5xl font-bold transition-all duration-300 group-hover:-translate-y-3 group-hover:scale-105"
+                style={{
+                  background: p.bg,
+                  border: `2px solid ${p.border}`,
+                  color: p.color,
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = `0 0 50px ${p.glow}, 0 12px 40px rgba(0,0,0,0.5)`;
+                  (e.currentTarget as HTMLDivElement).style.borderColor = p.color;
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
+                  (e.currentTarget as HTMLDivElement).style.borderColor = p.border;
+                }}
+              >
+                <span className="select-none">{p.icon}</span>
               </div>
-              <h2 className="text-xl font-bold text-text mb-1 group-hover:text-white transition-colors">
-                {platform.label}
-              </h2>
-              <p className="text-sm text-text-muted mb-4">{platform.handle}</p>
-              <div className="flex items-center justify-between pt-3 border-t border-white/5">
-                <span className="text-sm text-text-secondary flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5" />
-                  Shop this platform
-                </span>
-                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-white group-hover:translate-x-1 transition-all duration-200" />
+              <div className="text-center">
+                <p className="font-bold text-text text-sm sm:text-base group-hover:text-white transition-colors">{p.label}</p>
+                <p className="text-xs text-text-muted hidden sm:block mt-0.5">{p.desc}</p>
+                {count > 0 && (
+                  <p className="text-xs font-semibold mt-1" style={{ color: p.color }}>{count} products</p>
+                )}
               </div>
             </Link>
           );
